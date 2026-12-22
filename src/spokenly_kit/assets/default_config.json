@@ -1,0 +1,22 @@
+{
+  "skill_dirs": ["~/.claude/skills", "~/.codex/skills"],
+  "extra_skills": [],
+  "bare_phrases": false,
+  "bare_phrase_excludes": [],
+  "renamed": {},
+  "default_prefix": "/",
+  "prefix_rules": [{"prefix": "@", "title_words": ["gemini"]}],
+  "snippets": {"new line char": "\n", "line divider char": "\n\n---\n\n"},
+  "default_mode_title": "",
+  "modes": [
+    {"name": "Gemini Web", "title": "gemini", "websites": ["gemini.google.com"]},
+    {"name": "Claude and ChatGPT Web", "title": "", "websites": ["claude.ai", "chatgpt.com"]},
+    {"name": "Antigravity and IDEs", "title": "", "apps": ["com.google.antigravity", "com.microsoft.VSCode"]},
+    {"name": "iTerm2 Terminal", "title": null, "apps": ["com.googlecode.iterm2"]}
+  ],
+  "remote_gate": {
+    "cli": "/usr/local/bin/spokenly",
+    "allowed_commands": ["--version", "-V", "--help", "-h", "replacements", "ask"]
+  },
+  "ssh_allowed_from": "100.64.0.0/10,fd7a:115c:a1e0::/48"
+}

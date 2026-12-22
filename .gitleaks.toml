@@ -1,0 +1,4 @@
+title = "spokenly-kit secret scanning policy"
+
+[extend]
+useDefault = true
