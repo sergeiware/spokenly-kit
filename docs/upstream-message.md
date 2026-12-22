@@ -7,7 +7,7 @@ from a config file and applies per-mode replacements from a Before-AI script.
 Some of it would be much better inside the app. In order of how much it would help:
 
 1. A supported way to export and import modes (CLI or file).
-2. Per-mode replacements and vocabulary.
+2. Per-mode replacements.
 3. Picking up external changes without a restart.
 4. Keeping line breaks in replacements.
 5. Passing the focused window or pane title to mode scripts.
