@@ -36,6 +36,35 @@ def missing_modes(config, store):
     return [mode["name"] for mode in config["modes"] if mode["name"] not in present]
 
 
+def verify_source_setup(source_path: Path, overlay_path: Path | None = None) -> int:
+    source = dictionary.load_json(source_path)
+    _, overlay = dictionary.resolve_overlay(source, overlay_path)
+    compiled = dictionary.build_compiled(source, overlay=overlay)
+    report = dictionary.sync_live(
+        source_path,
+        {"overlay_path": overlay_path, "apply": False, "update_modes": True},
+    )
+    problems: list[str] = []
+    if report["replacements_to_add"]:
+        problems.append(f"global replacements missing: {report['replacements_to_add']}")
+    if report["replacements_to_remove"]:
+        problems.append(f"global replacements extra/stale: {report['replacements_to_remove']}")
+    if report["modes_changed"]:
+        problems.append("modes out of sync with source dictionary")
+    compiled_path = Path(compiled["install_dir"]).expanduser() / "compiled.json"
+    if not compiled_path.is_file():
+        problems.append(f"missing compiled artifact: {compiled_path}")
+    mode_count = 1 + len([c for c in compiled["clients"].values() if c.get("mode_name")])
+    print(
+        "\n".join(problems)
+        or (
+            f"ok: {len(compiled['global_replacements'])} global replacements, "
+            f"{len(compiled['skills'])} skills, {mode_count} modes"
+        )
+    )
+    return 1 if problems else 0
+
+
 def verify_setup(config):
     names = skill_names(config)
     problems = [f"no spoken trigger: {n}" for n in missing_triggers(names, sync.listed_rules())]
@@ -115,6 +144,9 @@ def _build_parser() -> argparse.ArgumentParser:
     ):
         command = commands.add_parser(name, help=text, description=text)
         command.add_argument("-c", "--config", help="JSON config file")
+        if name == "verify-setup":
+            command.add_argument("--source", type=Path, default=None)
+            command.add_argument("--overlay", type=Path, default=None)
         if name == "title-panes":
             command.add_argument("-s", "--shell-rc", type=Path, required=True)
     for name in PASS_THROUGH:
@@ -210,6 +242,8 @@ def main(argv=None):
         return 0
     config = config_module.load(args.config)
     if args.command == "verify-setup":
+        if args.source is not None or dictionary.os.environ.get("SPOKENLY_KIT_SOURCE"):
+            return verify_source_setup(_resolve_source_path(args.source), args.overlay)
         return verify_setup(config)
     if args.command == "watch-skills":
         sync.watch_skills(config, args.config)
