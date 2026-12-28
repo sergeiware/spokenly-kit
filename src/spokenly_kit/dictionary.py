@@ -479,7 +479,13 @@ def restore_backup(backup_dir: Path, *, force_restart: bool = False) -> dict[str
     try:
         _run_cmd("defaults", "import", DOMAIN, str(plist_path))
     finally:
-        _run_cmd("open", "-a", "Spokenly")
+        _run_cmd("open", "-gj", "-a", "Spokenly")
+        cli = _spokenly_bin()
+        for _ in range(30):
+            res = subprocess.run([cli, "replacements", "list"], capture_output=True, text=True)
+            if res.returncode == 0:
+                break
+            time.sleep(0.3)
     return {"restored_from": str(plist_path), "status": "ok"}
 
 
@@ -576,7 +582,13 @@ def _apply_modes_restart(
             plist_tmp.write_bytes(plistlib.dumps(fresh_prefs))
             _run_cmd("defaults", "import", DOMAIN, str(plist_tmp))
     finally:
-        _run_cmd("open", "-a", "Spokenly")
+        _run_cmd("open", "-gj", "-a", "Spokenly")
+        cli = _spokenly_bin()
+        for _ in range(30):
+            res = subprocess.run([cli, "replacements", "list"], capture_output=True, text=True)
+            if res.returncode == 0:
+                break
+            time.sleep(0.3)
 
 
 def sync_live(source_path: Path, options: dict[str, Any]) -> dict[str, Any]:
